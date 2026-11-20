@@ -12,6 +12,7 @@ font:14px/1.35 system-ui,-apple-system,"Segoe UI",sans-serif}
 header{display:flex;gap:16px;align-items:center;flex-wrap:nowrap;overflow:hidden;white-space:nowrap;
 padding:8px 14px;border-bottom:1px solid var(--line);min-height:37px}
 #cwstate{display:inline-block;min-width:4.5em}
+#aleveldb{display:inline-block;min-width:8ch;text-align:right;font-variant-numeric:tabular-nums}   /* -9 / -12 dBFS must not shift the header */
 header b{font-weight:600}.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--bad);margin-right:5px}
 .dot.ok{background:var(--ok)}.dim{color:var(--dim)}
 #warn{display:none;background:#4a2a00;color:var(--warn);padding:6px 14px;border-bottom:1px solid #6b4500}
@@ -284,10 +285,10 @@ function render() {
   $("rtt").textContent = S.link && S.link.rtt_ms != null ? S.link.rtt_ms.toFixed(1) + " ms" : "–";
   const a = S.audio || {};
   $("audio").textContent = a.state + (a.live ? "" : a.state === "running" ? " (fixed vol.)" : "");
-  const lvl = a.level_db; $("aleveldb").textContent = lvl == null ? "–" : lvl.toFixed(0) + " dBFS";
+  const lvl = a.level_db; $("aleveldb").textContent = lvl == null || !isFinite(lvl) ? "–" : Math.max(-99, lvl).toFixed(0) + " dBFS";
   const lf = $("alevel"); const x = lvl == null ? 0 : Math.max(0, Math.min(1, (lvl + 60) / 60));
   lf.style.width = (x * 100) + "%"; lf.className = "fill" + (lvl > -3 ? " bad" : lvl > -9 ? " hot" : "");
-  $("cw").textContent = S.cw || "–";
+  $("cw").textContent = S.cw === "dtr" ? "DTR" : S.cw === "text" ? "CAT" : S.cw ? String(S.cw).toUpperCase() : "–";   // DTR keying / CW text via CAT (KY)
   $("cwstate").textContent = S.keyer_busy ? "· sending" : "";
   $("af").textContent = S.kx2 && S.kx2.af != null ? S.kx2.af : "–";
   const w = [];
