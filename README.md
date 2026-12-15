@@ -14,10 +14,11 @@ flowchart LR
     end
     subgraph Shack["Shack PC (remote)"]
         R["anyrig-remote"]
-        TS["TS-590SG (CAT)"]
-        KEY["KEY / PTT<br>(DTR / RTS)"]
-        R <--> TS
+        TS["TS-590SG<br>CAT · USB audio"]
+        KEY["USB-RS232<br>DTR / RTS"]
+        R <-- "CAT" --> TS
         R --> KEY
+        KEY -- "KEY / PTT" --> TS
     end
     L <-- "TCP 7355 Control" --> R
     R -- "UDP 7356 Audio" --> L
